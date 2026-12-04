@@ -1,6 +1,31 @@
 // ===== ДНК Анализатор — Главный модуль =====
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Последовательность, перенесённая из базы штаммов
+    try {
+        const pending = localStorage.getItem('dna_pending_sequence');
+        if (pending) {
+            const data = JSON.parse(pending);
+            if (data && data.sequence) {
+                document.getElementById('seqName').value = data.name || 'Из базы штаммов';
+                document.getElementById('sequence').value = data.sequence;
+                const notice = document.getElementById('pendingNotice');
+                if (notice) {
+                    notice.hidden = false;
+                    const link = document.createElement('a');
+                    link.href = 'strains.html';
+                    link.textContent = 'базы штаммов';
+                    const name = document.createElement('b');
+                    name.textContent = data.name || 'запись';
+                    notice.append('Последовательность загружена из ', link, ': ', name, '. Проверьте данные и нажмите «Анализировать».');
+                }
+            }
+            localStorage.removeItem('dna_pending_sequence');
+        }
+    } catch (err) {
+        console.warn('Не удалось загрузить последовательность из базы:', err);
+    }
+
     // Табы
     const tabBtns = document.querySelectorAll('.tab-btn');
     const tabContents = document.querySelectorAll('.tab-content');

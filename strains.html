@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>База штаммов и генов — ДНК Анализатор</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <svg class="dna-icon" viewBox="0 0 24 24" width="32" height="32">
+                    <path fill="currentColor" d="M12 2C10.5 3.5 10 6 10 8C10 10 10.5 11 12 12C13.5 11 14 10 14 8C14 6 13.5 3.5 12 2ZM12 22C13.5 20.5 14 18 14 16C14 14 13.5 13 12 12C10.5 13 10 14 10 16C10 18 10.5 20.5 12 22ZM4 6L2 4M20 6L22 4M4 18L2 20M20 18L22 20" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                    <line x1="8" y1="5" x2="16" y2="19" stroke="currentColor" stroke-width="1"/>
+                    <line x1="16" y1="5" x2="8" y2="19" stroke="currentColor" stroke-width="1"/>
+                </svg>
+                <span>ДНК Анализатор</span>
+            </div>
+            <nav class="nav">
+                <a href="index.html" class="nav-link">Главная</a>
+                <a href="analysis.html" class="nav-link">Анализ</a>
+                <a href="strains.html" class="nav-link active">База штаммов</a>
+                <a href="profile.html" class="nav-link">Профиль</a>
+                <a href="history.html" class="nav-link">История</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main db-main">
+        <div class="container">
+            <section class="db-hero">
+                <div class="db-hero-text">
+                    <span class="eyebrow">Пилот ДГТУ · реестр лаборатории</span>
+                    <h1>База штаммов и генов</h1>
+                    <p>Микробиологи и паразитологи вносят последовательности и паспорта штаммов — платформа проверяет, считает GC-состав, длину и Tm, хранит историю и отдаёт готовый отчёт.</p>
+                    <div class="db-hero-actions">
+                        <button class="btn btn-primary" id="addRecordBtn" type="button">+ Внести запись</button>
+                        <button class="btn btn-secondary" id="batchBtn" type="button">Пакет FASTA</button>
+                    </div>
+                    <div class="db-hero-note">Демо-данные для пилота: 3 направления, бактерии и паразиты. Новые записи сохраняются в браузере.</div>
+                </div>
+                <div class="db-hero-panel">
+                    <div class="db-stat">
+                        <b id="statTotal">0</b>
+                        <span>записей в реестре</span>
+                    </div>
+                    <div class="db-stat">
+                        <b id="statVerified">0</b>
+                        <span>проверено модератором</span>
+                    </div>
+                    <div class="db-stat">
+                        <b id="statGenes">0</b>
+                        <span>генов и маркеров</span>
+                    </div>
+                    <div class="db-stat accent">
+                        <b id="statPending">0</b>
+                        <span>на модерации</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="scenario">
+                <div class="scenario-head">
+                    <span class="eyebrow">Сценарий для НИИ</span>
+                    <h2>Один реестр вместо таблиц и статей</h2>
+                    <p>Данные не теряются между сотрудниками: каждая запись проходит проверку и автоматический анализ.</p>
+                </div>
+                <div class="scenario-steps">
+                    <div class="scenario-step">
+                        <span class="scenario-num">01</span>
+                        <h4>Внесение</h4>
+                        <p>Микробиолог или паразитолог добавляет последовательность, вид, хозяина, гены и источник.</p>
+                    </div>
+                    <div class="scenario-step">
+                        <span class="scenario-num">02</span>
+                        <h4>Модерация</h4>
+                        <p>Проверяем источник, качество сборки и корректность вида. Запись получает статус.</p>
+                    </div>
+                    <div class="scenario-step">
+                        <span class="scenario-num">03</span>
+                        <h4>Автоанализ</h4>
+                        <p>Платформа считает длину, GC-состав, Tm, ищет мотивы и сравнивает с реестром.</p>
+                    </div>
+                    <div class="scenario-step">
+                        <span class="scenario-num">04</span>
+                        <h4>Отчёт</h4>
+                        <p>Организация получает отчёт, база — новую запись, история сохраняется.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="db-controls" aria-label="Фильтры базы штаммов">
+                <div class="db-search">
+                    <span class="db-search-icon">&#x1F50D;</span>
+                    <input type="search" id="searchInput" placeholder="Поиск: вид, штамм, ген, хозяин, организация" aria-label="Поиск по базе">
+                </div>
+                <select id="directionFilter" aria-label="Направление">
+                    <option value="all">Все направления</option>
+                    <option value="human">Люди</option>
+                    <option value="animal">Животные</option>
+                    <option value="aquaculture">Аквакультура</option>
+                </select>
+                <select id="categoryFilter" aria-label="Тип организма">
+                    <option value="all">Бактерии и паразиты</option>
+                    <option value="bacteria">Бактерии</option>
+                    <option value="parasite">Паразиты</option>
+                </select>
+                <select id="statusFilter" aria-label="Статус записи">
+                    <option value="all">Все статусы</option>
+                    <option value="verified">Проверено</option>
+                    <option value="moderation">На модерации</option>
+                </select>
+                <button class="btn btn-secondary btn-sm" id="resetFilters" type="button">Сбросить</button>
+            </section>
+
+            <div class="db-meta">
+                <span id="resultCount">Записей: 0</span>
+                <div class="db-export">
+                    <button class="btn btn-secondary btn-sm" id="exportCsv" type="button">Экспорт CSV</button>
+                    <button class="btn btn-secondary btn-sm" id="exportFasta" type="button">Экспорт FASTA</button>
+                </div>
+            </div>
+
+            <section id="strainGrid" class="strain-grid" aria-live="polite"></section>
+
+            <section class="gene-reference">
+                <div class="section-head">
+                    <span class="eyebrow">Справочник</span>
+                    <h2>Гены и маркеры</h2>
+                    <p>С чем работают лаборатории и что платформа умеет отмечать в записи.</p>
+                </div>
+                <div class="gene-grid">
+                    <div class="gene-card"><b>16S rRNA</b><span>Идентификация бактерий до рода и вида</span></div>
+                    <div class="gene-card"><b>ITS1 / 18S rRNA</b><span>Паразиты: простейшие, гельминты, ихтиофтириус</span></div>
+                    <div class="gene-card"><b>blaCTX-M · blaKPC</b><span>Резистентность к бета-лактамам</span></div>
+                    <div class="gene-card"><b>mecA</b><span>Метициллин-резистентность стафилококков</span></div>
+                    <div class="gene-card"><b>invA · spvC</b><span>Патогенность сальмонелл</span></div>
+                    <div class="gene-card"><b>aerA · ascV</b><span>Факторы вирулентности аэромонад</span></div>
+                    <div class="gene-card"><b>vah1 · empA</b><span>Вирулентность вибрионов в аквакультуре</span></div>
+                    <div class="gene-card"><b>hlyA · inlA</b><span>Листерии: гемолизин и инвазия</span></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 ДНК Анализатор · Пилот ДГТУ · Реестр штаммов для НИИ и лабораторий</p>
+        </div>
+    </footer>
+
+    <!-- Модальное окно: новая запись -->
+    <div class="modal" id="addModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3 id="addModalTitle">Новая запись в реестре</h3>
+                <div class="modal-head-actions">
+                    <button class="link-btn" id="fillSample" type="button">Заполнить примером</button>
+                    <button class="modal-close" type="button" data-close="addModal" aria-label="Закрыть">&times;</button>
+                </div>
+            </div>
+            <form id="addForm">
+                <div class="modal-body">
+                    <p class="modal-note">Сценарий: микробиолог вносит последовательность и паспорт штамма. Платформа сразу считает длину, GC-состав и Tm, запись уходит на модерацию.</p>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fSpecies">Вид *</label>
+                            <input type="text" id="fSpecies" required placeholder="Escherichia coli">
+                        </div>
+                        <div class="form-group">
+                            <label for="fStrain">Штамм / изолят *</label>
+                            <input type="text" id="fStrain" required placeholder="EC-2026-001">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fCategory">Тип организма</label>
+                            <select id="fCategory">
+                                <option value="bacteria">Бактерия</option>
+                                <option value="parasite">Паразит</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="fDirection">Направление</label>
+                            <select id="fDirection">
+                                <option value="human">Люди</option>
+                                <option value="animal">Животные</option>
+                                <option value="aquaculture">Аквакультура</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fHost">Хозяин / источник</label>
+                            <input type="text" id="fHost" placeholder="Человек · клинический изолят">
+                        </div>
+                        <div class="form-group">
+                            <label for="fGenes">Гены (через запятую)</label>
+                            <input type="text" id="fGenes" placeholder="16S rRNA, blaCTX-M">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fOrg">Организация</label>
+                            <input type="text" id="fOrg" value="ДГТУ, кафедра микробиологии">
+                        </div>
+                        <div class="form-group">
+                            <label for="fAccession">Accession (если есть)</label>
+                            <input type="text" id="fAccession" placeholder="J01859.1">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="fSequence">Последовательность (FASTA или строка) *</label>
+                        <textarea id="fSequence" rows="5" required placeholder=">EC-2026-001 16S rRNA&#10;AGAGTTTGATCCTGGCTCAG..."></textarea>
+                        <div class="form-hint" id="liveAnalysis">Вставьте последовательность — анализ появится автоматически</div>
+                    </div>
+                </div>
+                <div class="modal-foot">
+                    <button type="button" class="btn btn-secondary" data-close="addModal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Проанализировать и отправить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно: пакет FASTA -->
+    <div class="modal" id="batchModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="batchModalTitle">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3 id="batchModalTitle">Пакетная загрузка FASTA</h3>
+                <button class="modal-close" type="button" data-close="batchModal" aria-label="Закрыть">&times;</button>
+            </div>
+            <form id="batchForm">
+                <div class="modal-body">
+                    <p class="modal-note">Подходит для НИИ: один файл — много изолятов. Заголовок вида <code>&gt;Escherichia coli EC-2026-001</code>, дальше последовательность. Каждая запись анализируется отдельно.</p>
+                    <div class="form-group">
+                        <label for="batchFile">FASTA-файл *</label>
+                        <input type="file" id="batchFile" accept=".fasta,.fa,.fna,.txt" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="batchCategory">Тип организма</label>
+                            <select id="batchCategory">
+                                <option value="bacteria">Бактерия</option>
+                                <option value="parasite">Паразит</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="batchDirection">Направление</label>
+                            <select id="batchDirection">
+                                <option value="human">Люди</option>
+                                <option value="animal">Животные</option>
+                                <option value="aquaculture">Аквакультура</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="batchGenes">Гены (для всех записей)</label>
+                            <input type="text" id="batchGenes" value="16S rRNA" placeholder="16S rRNA">
+                        </div>
+                        <div class="form-group">
+                            <label for="batchOrg">Организация</label>
+                            <input type="text" id="batchOrg" value="ДГТУ, кафедра микробиологии">
+                        </div>
+                    </div>
+                    <div class="batch-preview" id="batchPreview">Файл не выбран</div>
+                </div>
+                <div class="modal-foot">
+                    <button type="button" class="btn btn-secondary" data-close="batchModal">Отмена</button>
+                    <button type="submit" class="btn btn-primary" id="batchSubmit" disabled>Добавить записи</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно: карточка записи -->
+    <div class="modal" id="detailModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+        <div class="modal-card modal-wide">
+            <div class="modal-head">
+                <h3 id="detailTitle">Запись</h3>
+                <button class="modal-close" type="button" data-close="detailModal" aria-label="Закрыть">&times;</button>
+            </div>
+            <div class="modal-body" id="detailBody"></div>
+            <div class="modal-foot" id="detailFoot"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="js/analyzer.js"></script>
+    <script src="js/strains.js"></script>
+</body>
+</html>
